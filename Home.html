@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Absensi KKN 52 Bumi Jaya</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#f4f7ff;
+padding:15px;
+}
+
+.header{
+background:linear-gradient(135deg,#2563eb,#1e40af);
+padding:25px;
+border-radius:20px;
+color:white;
+text-align:center;
+margin-bottom:15px;
+box-shadow:0 5px 20px rgba(0,0,0,.15);
+}
+
+.logo{
+width:90px;
+height:90px;
+background:white;
+border-radius:50%;
+margin:auto;
+display:flex;
+align-items:center;
+justify-content:center;
+margin-bottom:10px;
+overflow:hidden;
+}
+
+.logo img{
+width:90px;
+height:90px;
+object-fit:contain;
+}
+
+.card{
+background:white;
+border-radius:20px;
+padding:15px;
+margin-bottom:15px;
+box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+.dashboard{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+}
+
+.stat{
+padding:15px;
+border-radius:15px;
+text-align:center;
+color:white;
+font-weight:bold;
+}
+
+.hadir{
+background:#10b981;
+}
+
+.izin{
+background:#f59e0b;
+}
+
+.sakit{
+background:#3b82f6;
+}
+
+.alpha{
+background:#ef4444;
+}
+
+label{
+display:block;
+font-weight:600;
+margin-top:10px;
+margin-bottom:5px;
+}
+
+input,select,textarea{
+width:100%;
+padding:12px;
+border:1px solid #ddd;
+border-radius:12px;
+font-size:14px;
+}
+
+textarea{
+resize:none;
+height:90px;
+}
+
+button{
+width:100%;
+padding:14px;
+border:none;
+border-radius:12px;
+font-weight:bold;
+cursor:pointer;
+margin-top:10px;
+}
+
+.camera{
+background:#2563eb;
+color:white;
+}
+
+.delete{
+background:#ef4444;
+color:white;
+}
+
+.submit{
+background:#10b981;
+color:white;
+}
+
+.preview{
+margin-top:15px;
+text-align:center;
+}
+
+.preview img{
+width:100%;
+max-height:300px;
+object-fit:cover;
+border-radius:15px;
+}
+
+#lokasi{
+margin-top:10px;
+font-size:13px;
+color:#555;
+}
+
+#statusText{
+margin-top:15px;
+text-align:center;
+font-weight:bold;
+}
+
+</style>
+</head>
+<body>
+
+<div class="header">
+
+<div class="logo">
+    <img src="logo.jpeg"="Logo KKN 52">
+</div>
+
+<p>ABSENSI KKN 52 BUMI JAYA</p>
+
+<div id="datetime" style="
+margin-top:10px;
+font-size:14px;
+font-weight:500;">
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Form Absensi</h3>
+
+<label>Nama</label>
+<select id="nama" required>
+    <option value="">-- Pilih Nama --</option>
+    <option value="Diki Wahyudi">Diki Wahyudi</option>
+    <option value="Yuda Naparin">Yuda Naparin</option>
+    <option value="Ardian Juliansyah">Ardian Juliansyah</option>
+    <option value="Fajar Syafatoni Raiahanadif">Fajar Syafatoni Raiahanadif</option>
+    <option value="Nadia Zahrina">Nadia Zahrina</option>
+    <option value="Febby Dwi Indrata">Febby Dwi Indrata</option>
+    <option value="Rizma Alya Resti">Rizma Alya Resti</option>
+    <option value="Shinta Manullang">Shinta Manullang</option>
+    <option value="Faridah Aqiah">Faridah Aqiah</option>
+    <option value="Sanni Pandiangan">Sanni Pandiangan</option>
+</select>
+
+<label>NIM</label>
+<input type="text" id="nim">
+
+<label>status</label>
+<select id="status" required>
+    <option value="">-- Pilih status --</option>
+    <option value="Hadir">Hadir</option>
+    <option value="Izin">Izin</option>
+    <option value="Sakit">Sakit</option>
+    <option value="Alpha">Alpha</option>
+</select>
+
+<label>Kegiatan</label>
+<textarea id="kegiatan"></textarea>
+
+<label>Selfie</label>
+
+<video
+id="camera"
+autoplay
+playsinline
+style="
+width:100%;
+border-radius:15px;
+margin-top:10px;">
+</video>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<button
+type="button"
+class="camera"
+onclick="ambilFoto()">
+📸 Ambil Foto
+</button>
+
+<div class="preview">
+<img id="preview" style="display:none;">
+</div>
+
+<button class="delete"
+onclick="hapusFoto()">
+🗑 Hapus Foto
+</button>
+
+<div id="lokasi">
+Mendeteksi lokasi...
+</div>
+
+<button class="submit"
+onclick="kirimData()">
+✅ Kirim Absensi
+</button>
+
+<div id="statusText"></div>
+
+</div>
+
+<script>
+
+const WEB_APP_URL =
+"https://script.google.com/macros/s/AKfycbyL_MiRB_kJRvKxVdazbOT49xUPa9r4wZnV6uA4raFV5Ozby_PhFZURKYgBbyHJhbgF/exec"
+
+let fotoBase64="";
+let latitude="";
+let longitude="";
+let stream;
+
+const video =
+document.getElementById("camera");
+
+const canvas =
+document.getElementById("canvas");
+
+function updateJam(){
+
+const now = new Date();
+
+const tanggal =
+now.toLocaleDateString("id-ID",{
+weekday:"long",
+year:"numeric",
+month:"long",
+day:"numeric"
+});
+
+const jam =
+now.toLocaleTimeString("id-ID");
+
+document.getElementById("datetime").innerHTML =
+"📅 "+tanggal+"<br>⏰ "+jam;
+
+}
+
+setInterval(updateJam,1000);
+updateJam();
+
+navigator.geolocation.getCurrentPosition(
+
+function(pos){
+
+latitude=pos.coords.latitude;
+longitude=pos.coords.longitude;
+
+document.getElementById("lokasi").innerHTML=
+"📍 Lokasi Terdeteksi";
+
+},
+
+function(){
+
+document.getElementById("lokasi").innerHTML=
+"❌ Lokasi tidak diizinkan";
+
+}
+
+);
+
+async function bukaKamera(){
+
+try{
+
+stream =
+await navigator.mediaDevices.getUserMedia({
+
+video:{
+facingMode:"user"
+},
+
+audio:false
+
+});
+
+video.srcObject = stream;
+
+}catch(err){
+
+alert("Kamera tidak dapat dibuka");
+
+}
+
+}
+
+bukaKamera();
+
+function ambilFoto(){
+
+canvas.width = video.videoWidth;
+canvas.height = video.videoHeight;
+
+const ctx = canvas.getContext("2d");
+
+// Membalik gambar agar hasil foto tidak mirror
+ctx.save();
+ctx.scale(-1,1);
+ctx.drawImage(
+video,
+-canvas.width,
+0,
+canvas.width,
+canvas.height
+);
+ctx.restore();
+
+fotoBase64 = canvas.toDataURL(
+"image/jpeg",
+0.8
+);
+
+preview.src = fotoBase64;
+preview.style.display = "block";
+
+}
+
+function hapusFoto(){
+
+fotoBase64="";
+
+preview.src="";
+
+preview.style.display="none";
+
+}
+
+async function kirimData(){
+
+const nama = document.getElementById("nama");
+const nim = document.getElementById("nim");
+const status = document.getElementById("status");
+
+if(nama.value.trim() === ""){
+  alert("Nama wajib dipilih!");
+  nama.focus();
+  return;
+}
+
+if(nim.value.trim() === ""){
+  alert("NIM wajib diisi!");
+  nim.focus();
+  return;
+}
+
+if(status.value.trim() === ""){
+  alert("Status wajib dipilih!");
+  status.focus();
+  return;
+}
+
+if(fotoBase64 === ""){
+  alert("Ambil foto terlebih dahulu!");
+  return;
+}
+
+const data = {
+
+nama: nama.value,
+nim: nim.value,
+status: status.value,
+kegiatan: document.getElementById("kegiatan").value,
+
+tanggal: new Date().toLocaleDateString("id-ID"),
+jam: new Date().toLocaleTimeString("id-ID"),
+
+latitude: latitude,
+longitude: longitude,
+
+photo: fotoBase64
+
+};
+
+statusText.innerHTML="⏳ Mengirim data...";
+
+try{
+
+const response=await fetch(
+WEB_APP_URL,
+{
+method:"POST",
+body:JSON.stringify(data)
+}
+);
+
+const result=await response.json();
+
+if(result.success){
+
+statusText.innerHTML=
+"✅ Absensi berhasil disimpan";
+
+nama.value="";
+nim.value="";
+status.value="";
+kegiatan.value="";
+
+hapusFoto();
+
+}else{
+
+statusText.innerHTML=
+"❌ Gagal menyimpan";
+
+}
+
+}catch(err){
+
+statusText.innerHTML=
+"❌ Koneksi gagal";
+
+console.log(err);
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
